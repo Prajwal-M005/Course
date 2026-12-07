@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "CourseHub (local)",
+      "request": "launch",
+      "mainClass": "com.jsp.CourseHub.CourseHubApplication",
+      "projectName": "CourseHub",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}

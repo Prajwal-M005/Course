@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CourseHub - Learn & Test</title>
+<link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+	<!-- Floating White Pill Navbar -->
+	<header class="glass-header">
+		<div class="nav-wrapper">
+			<a href="/" class="brand-logo">CourseHub</a>
+
+			<nav class="nav-links">
+				<a href="/" class="nav-link active">Home</a> <a href="#courses"
+					class="nav-link">Courses</a> <a href="#about" class="nav-link">About</a>
+				<a href="#features" class="nav-link">Features</a> <a
+					href="/swagger-ui/index.html" class="nav-link" target="_blank">API
+					Docs</a>
+			</nav>
+
+			<div class="nav-actions">
+				<span sec:authorize="isAuthenticated()" class="auth-nav-group">
+					<a sec:authorize="hasRole('STUDENT')" href="/student/dashboard"
+					class="btn btn-secondary btn-sm">Dashboard</a> <a
+					sec:authorize="hasAnyRole('TRAINER','ADMIN')"
+					href="/trainer/dashboard" class="btn btn-secondary btn-sm">Dashboard</a>
+					<span class="user-greeting">Hello, <strong
+						th:text="${user != null ? user.name : 'User'}">User</strong></span> <a
+					href="/logout" class="btn btn-danger btn-sm">Logout</a>
+				</span> <span sec:authorize="isAnonymous()" class="auth-nav-group">
+					<a href="/login" class="nav-link">Login</a> <a href="/register"
+					class="btn btn-primary btn-sm">Get Started</a>
+				</span>
+			</div>
+		</div>
+	</header>
+
+	<main>
+		<!-- 1. Sky-Blue Hero Section -->
+		<section class="hero-section">
+			<div class="container">
+				<!-- <div class="hero-badge">
+					<span class="avatar-dots"> <i></i><i></i><i></i>
+					</span> Trusted by 10K+ learners across India
+				</div> -->
+
+				<h1 class="hero-title">
+					Learn Smarter. Grow Faster.<br>Succeed Anywhere.
+				</h1>
+				<p class="hero-subtitle">Practical, industry-ready courses
+					taught by expert trainers. Learn at your own pace and validate your
+					skills with graded mock tests.</p>
+
+				<div class="hero-cta">
+					<a href="#courses" class="btn btn-primary">Explore Courses</a>
+				</div>
+
+				<!-- Hero Banner Visual (Replace src with your own 3D student banner in /static/images/hero-students.png anytime) -->
+				<div class="hero-visual">
+					<img th:src="@{/images/main.jpg}"
+						onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+						alt="Students learning together on CourseHub">
+					<!-- Clean built-in fallback preview if hero-students.png isn't added yet -->
+					<div class="hero-fallback-banner" style="display: none;">
+						<div class="fallback-pill">Interactive Learning • Graded
+							Mock Tests • Verified Certificates</div>
+						<h3>Build Real-World Skills with CourseHub</h3>
+						<p>Enroll in structured modules, track lesson progress, and
+							earn completion certificates.</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 2. Trusted-By Strip -->
+		<section class="trusted-strip">
+			<div class="container">
+				<p class="trusted-label">Skills & tracks designed for modern
+					tech teams</p>
+				<div class="trusted-logos">
+					<span>Spring Boot</span> <span>Full Stack Java</span> <span>System
+						Design</span> <span>Cloud & APIs</span> <span>Data Structures</span>
+				</div>
+			</div>
+		</section>
+
+		<!-- 3. Editorial Quote + Stats Section (Matches Top-Right of Reference) -->
+		<section id="about" class="editorial-section">
+			<div class="container">
+				<h2 class="editorial-quote">
+					<span class="quote-mark">“</span> Platform that <span
+						class="highlight-pill">📘</span> helps curious <span
+						class="highlight-spark">✦</span> minds learn faster, build skills,
+					and succeed <span class="highlight-pill">🎓</span> anywhere.
+				</h2>
+
+				<div class="editorial-grid">
+					<div class="stats-column">
+						<div class="stat-row">
+							<span class="stat-number">2x</span>
+							<p class="stat-desc">Faster skill mastery with structured
+								modules, hands-on lessons, and instant mock test feedback.</p>
+						</div>
+						<div class="stat-row">
+							<span class="stat-number">95%</span>
+							<p class="stat-desc">Learners report higher interview
+								confidence after completing timed mock assessments.</p>
+						</div>
+					</div>
+
+					<div class="editorial-card">
+						<div class="editorial-card-badge">Self-Paced + Mentor Driven</div>
+						<h3>Learn by Doing, Not Just Watching</h3>
+						<p>Track every module lesson-by-lesson, attempt real
+							exam-style mock tests, and unlock verified completion
+							certificates.</p>
+						<a href="/register" class="btn btn-primary btn-sm">Start
+							Learning</a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 4. Dynamic Course Catalog (Connected to your Spring Boot ${courses} model) -->
+		<section id="courses" class="catalog-section">
+			<div class="container">
+				<div class="section-header">
+					<span class="section-tag">Live Catalog</span>
+					<h2 class="section-title">Explore Courses</h2>
+					<p class="section-subtitle">Enroll in a course to unlock full
+						module lessons, video/PDF resources, and timed mock tests.</p>
+				</div>
+
+				<div th:if="${courses == null or courses.isEmpty()}"
+					class="empty-catalog-card">
+					<h3>No courses available right now</h3>
+					<p>Check back soon or log in as a Trainer to publish your first
+						course.</p>
+				</div>
+
+				<div class="course-grid"
+					th:if="${courses != null and !courses.isEmpty()}">
+					<div th:each="course : ${courses}" class="course-card"
+						th:onclick="'window.location.href=\'/courses/' + ${course.id} + '\''">
+						<div class="course-body">
+							<span class="course-category"
+								th:text="${course.category != null ? course.category.categoryName : 'General'}">Category</span>
+							<h3 class="course-title" th:text="${course.title}">Course
+								Title</h3>
+							<p class="course-desc" th:text="${course.discription}">Course
+								short description...</p>
+
+							<div class="course-footer">
+								<span class="course-price"
+									th:text="'₹' + ${#numbers.formatDecimal(course.price, 0, 0)}">₹999</span>
+								<span class="course-trainer"
+									th:text="'By ' + ${course.trainer != null ? course.trainer.name : 'Expert Trainer'}">Trainer</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 5. "Education Built for Real Growth" 4-Card Feature Grid (Matches Middle-Right of Reference) -->
+		<section id="features" class="features-section">
+			<div class="container">
+				<div class="section-header">
+					<span class="section-tag">Why CourseHub</span>
+					<h2 class="section-title">Education Built for Real Growth</h2>
+					<p class="section-subtitle">Everything you need from structured
+						lessons to automated grading in one clean workspace.</p>
+				</div>
+
+				<div class="feature-cards-grid">
+					<div class="feature-card">
+						<span class="feature-step">01 • Structured</span>
+						<h3>Courses</h3>
+						<p>Organized into bite-sized modules with video lectures and
+							downloadable PDF notes.</p>
+						<div class="feature-preview sky">📚 Modular Syllabus</div>
+					</div>
+
+					<div class="feature-card">
+						<span class="feature-step">02 • Practical</span>
+						<h3>Mock Tests</h3>
+						<p>Timed multiple-choice assessments with automatic scoring
+							and instant performance review.</p>
+						<div class="feature-preview amber">⏱️ Timed Assessments</div>
+					</div>
+
+					<div class="feature-card">
+						<span class="feature-step">03 • Trackable</span>
+						<h3>Progress</h3>
+						<p>Real-time completion tracking across every module so you
+							always know what’s next.</p>
+						<div class="feature-preview emerald">📈 Live Completion %</div>
+					</div>
+
+					<div class="feature-card">
+						<span class="feature-step">04 • Verified</span>
+						<h3>Outcomes</h3>
+						<p>Earn downloadable completion certificates and share
+							verified course reviews.</p>
+						<div class="feature-preview indigo">🎓 Instant Certificates</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<div class="container footer-inner">
+			<a href="/" class="brand-logo">CourseHub</a>
+			<p>&copy; 2026 CourseHub Platform. All rights reserved.</p>
+		</div>
+	</footer>
+</body>
+</html>
